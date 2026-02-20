@@ -1,0 +1,1773 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Life Planner PRO</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<style>
+:root{
+  --bg:#f4f6f9;
+  --card:#ffffff;
+  --text:#111827;
+  --muted:#6b7280;
+  --accent:#2563eb;
+  --border:#e5e7eb;
+}
+
+body.dark{
+  --bg:#0f172a;
+  --card:#1e293b;
+  --text:#f1f5f9;
+  --muted:#94a3b8;
+  --border:#334155;
+}
+
+body{
+  margin:0;
+  background:var(--bg);
+  color:var(--text);
+  font-family:Inter,system-ui;
+  transition:.3s;
+}
+
+.container{
+  max-width:1400px;
+  margin:auto;
+  padding:20px;
+}
+
+header{
+  display:flex;
+  justify-content:space-between;
+  flex-wrap:wrap;
+  gap:10px;
+  align-items:center;
+}
+
+button,input,select,textarea{
+  padding:8px 12px;
+  border-radius:8px;
+  border:1px solid var(--border);
+  background:var(--card);
+  color:var(--text);
+}
+
+button{
+  background:var(--accent);
+  color:white;
+  border:none;
+  cursor:pointer;
+}
+
+button.secondary{
+  background:transparent;
+  color:var(--text);
+  border:1px solid var(--border);
+}
+
+.card{
+  background:var(--card);
+  padding:20px;
+  border-radius:14px;
+  margin-top:20px;
+}
+
+/* Календарь */
+
+.month-header{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+}
+
+.calendar{
+  display:grid;
+  grid-template-columns:repeat(7,1fr);
+  gap:8px;
+  margin-top:10px;
+}
+
+.day{
+  min-height:110px;
+  padding:6px;
+  border-radius:10px;
+  background:var(--card);
+  cursor:pointer;
+  transition:.2s;
+  position:relative;
+  font-size:13px;
+  border:1px solid var(--border);
+}
+
+.day:hover{transform:translateY(-3px);}
+.day.selected{outline:2px solid var(--accent);}
+
+.day-top{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+}
+
+.day-add{
+  font-size:14px;
+  line-height:1;
+  border-radius:999px;
+  padding:0 6px;
+  border:none;
+  background:transparent;
+  color:var(--muted);
+  cursor:pointer;
+}
+
+.day-add:hover{
+  color:var(--accent);
+}
+
+.holiday{
+  font-size:10px;
+  color:var(--accent);
+  margin-top:4px;
+}
+
+.task-dot{
+  width:6px;
+  height:6px;
+  border-radius:50%;
+  background:var(--accent);
+  display:inline-block;
+  margin-right:4px;
+}
+
+/* Wybrany dzień */
+
+.task-item{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  padding:6px 0;
+  border-bottom:1px solid var(--border);
+  font-size:13px;
+}
+
+.task-left{
+  display:flex;
+  align-items:center;
+  gap:6px;
+}
+
+.task-goal{
+  font-size:11px;
+  color:var(--muted);
+}
+
+/* Progres */
+
+.progress-container{
+  width:100%;
+  height:10px;
+  background:var(--border);
+  border-radius:6px;
+  overflow:hidden;
+  margin-top:6px;
+}
+
+.progress-fill{
+  height:100%;
+  background:var(--accent);
+  border-radius:6px;
+}
+
+/* Panel dnia */
+
+.daily-grid{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:15px;
+  margin-top:10px;
+}
+
+.daily-grid label{
+  font-size:13px;
+  color:var(--muted);
+}
+
+/* Cele */
+
+.goal{
+  margin-top:15px;
+  padding:12px;
+  background:var(--bg);
+  border-radius:12px;
+}
+
+.goal-header{
+  display:flex;
+  justify-content:space-between;
+  align-items:flex-start;
+  gap:10px;
+}
+
+.goal-title{
+  font-weight:600;
+}
+
+.goal-desc{
+  font-size:13px;
+  color:var(--muted);
+  margin-top:4px;
+}
+
+.goal-progress-text{
+  font-size:12px;
+  color:var(--muted);
+}
+
+/* Prosty tryb */
+
+.simple-subtask{
+  margin-top:8px;
+  padding:8px;
+  border-radius:8px;
+  background:var(--card);
+  border:1px solid var(--border);
+  font-size:13px;
+}
+
+.simple-subtask-header{
+  display:flex;
+  align-items:center;
+  gap:8px;
+}
+
+.simple-subtask-meta{
+  display:flex;
+  gap:10px;
+  margin-top:6px;
+  font-size:12px;
+  color:var(--muted);
+}
+
+.simple-subtask textarea{
+  width:100%;
+  margin-top:6px;
+  font-size:12px;
+}
+
+/* Habit tryb */
+
+.habit-subtask{
+  margin-top:10px;
+  padding:10px;
+  border-radius:8px;
+  background:var(--card);
+  border:1px solid var(--border);
+  font-size:13px;
+}
+
+.habit-subtask-header{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:10px;
+}
+
+.habit-dates-table{
+  width:100%;
+  border-collapse:collapse;
+  margin-top:8px;
+  font-size:12px;
+}
+
+.habit-dates-table th{
+  text-align:left;
+  color:var(--muted);
+  padding-bottom:4px;
+}
+
+.habit-dates-table td{
+  padding:4px 0;
+  border-bottom:1px solid var(--border);
+}
+
+.habit-repeat{
+  margin-top:8px;
+  font-size:12px;
+  color:var(--muted);
+}
+
+.habit-repeat-row{
+  display:flex;
+  flex-wrap:wrap;
+  gap:6px;
+  margin-top:4px;
+}
+
+.weekday-toggle{
+  padding:4px 6px;
+  border-radius:6px;
+  border:1px solid var(--border);
+  cursor:pointer;
+  font-size:11px;
+  background:var(--card);
+}
+
+.weekday-toggle.active{
+  background:var(--accent);
+  color:white;
+  border-color:var(--accent);
+}
+
+/* Heatmap */
+
+.heatmap{
+  display:grid;
+  grid-template-columns:repeat(30,1fr);
+  gap:3px;
+  margin-top:15px;
+}
+
+.heat-cell{
+  height:12px;
+  border-radius:3px;
+  background:var(--border);
+}
+
+/* Weekly */
+
+.week-box{
+  display:grid;
+  grid-template-columns:repeat(7,1fr);
+  gap:6px;
+  margin-top:10px;
+}
+
+.week-day{
+  background:var(--card);
+  padding:8px;
+  border-radius:8px;
+  text-align:center;
+  font-size:12px;
+  border:1px solid var(--border);
+  transition:.2s;
+}
+
+.week-day.active{
+  background:var(--accent);
+  color:white;
+}
+
+/* Modale */
+
+.modal{
+  position:fixed;
+  top:0;
+  left:0;
+  width:100%;
+  height:100%;
+  background:rgba(0,0,0,.5);
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  z-index:1000;
+}
+
+.modal.hidden{
+  display:none;
+}
+
+.modal-content{
+  background:var(--card);
+  padding:20px;
+  border-radius:12px;
+  width:420px;
+  max-width:95%;
+}
+
+.small{
+  font-size:12px;
+  color:var(--muted);
+}
+
+/* Utils */
+
+.row{
+  display:flex;
+  gap:10px;
+  flex-wrap:wrap;
+  align-items:center;
+}
+
+.row > *{
+  flex:1;
+}
+
+/* ============================
+   📱 MOBILE OPTIMIZATION (A)
+   ============================ */
+
+@media (max-width: 768px) {
+
+  /* Layout */
+  .container {
+    padding: 10px;
+  }
+
+  header {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
+  }
+
+  header .row {
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .card {
+    padding: 15px;
+  }
+
+  /* Calendar */
+  .calendar {
+    grid-template-columns: repeat(7, 1fr);
+    gap: 4px;
+  }
+
+  .day {
+    min-height: 65px;
+    padding: 4px;
+    font-size: 11px;
+  }
+
+  .day-top strong {
+    font-size: 12px;
+  }
+
+  .day-add {
+    font-size: 14px;
+    padding: 0 4px;
+  }
+
+  .holiday {
+    font-size: 9px;
+  }
+
+  /* Selected day */
+  .task-item {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+  }
+
+  #aiAnalysis {
+    font-size: 14px;
+    line-height: 1.4;
+    display: block;
+    margin-top: 6px;
+  }
+
+  /* Daily panel */
+  .daily-grid {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+
+  /* Goals */
+  .goal-header {
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .simple-subtask {
+    padding: 10px;
+  }
+
+  .simple-subtask-header {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  /* Habit tracker */
+  .habit-dates-table {
+    display: block;
+    overflow-x: auto;
+    white-space: nowrap;
+  }
+
+  .habit-subtask-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+  }
+
+  /* Weekly preview */
+  .week-day {
+    padding: 10px;
+    font-size: 13px;
+  }
+
+  /* Heatmap */
+  .heatmap {
+    grid-template-columns: repeat(15, 1fr);
+    gap: 2px;
+  }
+
+  .heat-cell {
+    height: 10px;
+  }
+
+  /* Modals */
+  .modal-content {
+    width: 95%;
+    max-height: 90vh;
+    overflow-y: auto;
+    padding: 15px;
+  }
+
+  button, input, select, textarea {
+    min-height: 40px;
+    font-size: 14px;
+  }
+
+  input[type="checkbox"] {
+    width: 22px;
+    height: 22px;
+  }
+}
+
+
+</style>
+</head>
+<body>
+
+<div class="container">
+
+<header>
+  <h1>Life Planner PRO</h1>
+  <div class="row" style="max-width:650px;">
+    <button onclick="toggleTheme()">Тема</button>
+
+    <select onchange="changeAccent(this.value)">
+      <option value="#2563eb">Синий</option>
+      <option value="#16a34a">Зелёный</option>
+      <option value="#e11d48">Розовый</option>
+      <option value="#f59e0b">Оранжевый</option>
+    </select>
+
+    <div>
+      <span class="small">Режим целей:</span><br>
+      <select id="goalModeSelect" onchange="changeGoalMode(this.value)">
+        <option value="simple">Простой (подзадачи)</option>
+        <option value="habit">Habit‑tracker</option>
+      </select>
+    </div>
+
+    <button onclick="exportData()">Экспорт</button>
+    <input type="file" onchange="importData(event)">
+  </div>
+</header>
+
+<div class="card">
+  <div class="month-header">
+    <button onclick="prevMonth()">◀</button>
+    <h2 id="monthTitle"></h2>
+    <button onclick="nextMonth()">▶</button>
+  </div>
+  <div id="calendar" class="calendar"></div>
+</div>
+
+<div class="card">
+  <h2>Выбранный день</h2>
+  <p><strong id="selectedDateText"></strong></p>
+
+  <div class="progress-container">
+    <div id="dayProgressFill" class="progress-fill" style="width:0%"></div>
+  </div>
+  <p class="small" id="dayProgressText"></p>
+
+  <p class="small"><strong>AI‑анализ дня:</strong> <span id="aiAnalysis"></span></p>
+
+  <div class="row" style="margin-top:10px;">
+    <select id="goalSelect"></select>
+    <input id="taskTitleInput" placeholder="Название задачи">
+    <button onclick="addTaskToSelected()">Добавить</button>
+  </div>
+
+  <div id="selectedDayTasks"></div>
+</div>
+
+<div class="card">
+  <h2>Панель дня</h2>
+  <div class="daily-grid">
+    <div>
+      <label>Настроение</label>
+      <select id="moodSelect">
+        <option>Нейтральное</option>
+        <option>Хорошее</option>
+        <option>Отличное</option>
+        <option>Плохое</option>
+      </select>
+    </div>
+    <div>
+      <label>Мотивация</label>
+      <select id="motivationSelect">
+        <option>Обычная</option>
+        <option>Высокая</option>
+        <option>Низкая</option>
+      </select>
+    </div>
+  </div>
+</div>
+
+<div class="card">
+  <h2>Цели</h2>
+  <div class="row">
+    <input id="goalTitle" placeholder="Название цели">
+    <input id="goalDesc" placeholder="Описание">
+    <button onclick="addGoal()">Добавить цель</button>
+  </div>
+  <p class="small">Режим: <span id="goalModeLabel"></span></p>
+  <div id="goals"></div>
+</div>
+
+<div class="card">
+  <h2>Тигодневный обзор</h2>
+  <div id="weeklyPreview"></div>
+</div>
+
+<div class="card">
+  <h2>Тепловая карта активности</h2>
+  <div id="heatmap" class="heatmap"></div>
+</div>
+
+<div class="card">
+  <h2>Аналитика</h2>
+  <canvas id="goalChart"></canvas>
+</div>
+
+</div>
+
+<!-- Модалка редактирования задачи дня -->
+<div id="taskModal" class="modal hidden">
+  <div class="modal-content">
+    <h3>Редактирование задачи</h3>
+    <input id="editTitle">
+    <input type="date" id="editDate">
+    <label><input type="checkbox" id="editDone"> Выполнено</label>
+    <br><br>
+    <button onclick="saveTask()">Сохранить</button>
+    <button onclick="deleteTask()">Удалить</button>
+    <button class="secondary" onclick="closeModal()">Закрыть</button>
+  </div>
+</div>
+
+<!-- Модалка habit‑подзадачи -->
+<div id="habitModal" class="modal hidden">
+  <div class="modal-content">
+    <h3>Подзадача (Habit‑tracker)</h3>
+    <input id="habitTitleInput" placeholder="Название подзадачи">
+
+    <h4>Даты выполнения</h4>
+    <table class="habit-dates-table">
+      <thead>
+        <tr><th>Дата</th><th>Выполнено</th><th></th></tr>
+      </thead>
+      <tbody id="habitDatesBody"></tbody>
+    </table>
+    <div class="row" style="margin-top:6px;">
+      <input type="date" id="habitNewDate">
+      <button onclick="habitAddDate()">Добавить дату</button>
+    </div>
+
+    <h4 style="margin-top:12px;">Повторение</h4>
+    <div class="habit-repeat">
+      <div class="habit-repeat-row">
+        <span>Тип:</span>
+        <select id="habitRepeatType">
+          <option value="none">Нет</option>
+          <option value="daily">Каждый день</option>
+          <option value="weekly">Каждую неделю</option>
+          <option value="monthly">Каждый месяц</option>
+          <option value="advanced">Расширенные</option>
+        </select>
+      </div>
+
+      <div id="habitWeeklyRow" class="habit-repeat-row" style="display:none;">
+        <span>Дни недели:</span>
+        <button type="button" class="weekday-toggle" data-wd="1">Пн</button>
+        <button type="button" class="weekday-toggle" data-wd="2">Вт</button>
+        <button type="button" class="weekday-toggle" data-wd="3">Ср</button>
+        <button type="button" class="weekday-toggle" data-wd="4">Чт</button>
+        <button type="button" class="weekday-toggle" data-wd="5">Пт</button>
+        <button type="button" class="weekday-toggle" data-wd="6">Сб</button>
+        <button type="button" class="weekday-toggle" data-wd="0">Вс</button>
+      </div>
+
+      <div id="habitMonthlyRow" class="habit-repeat-row" style="display:none;">
+        <span>Дни месяца:</span>
+        <input id="habitMonthDays" placeholder="1,5,10,15">
+      </div>
+
+      <div id="habitAdvancedRow" class="habit-repeat-row" style="display:none;">
+        <span>Каждые</span>
+        <input id="habitEveryNDays" type="number" min="1" value="2" style="max-width:70px;">
+        <span>дней</span>
+      </div>
+
+      <div class="habit-repeat-row" style="margin-top:6px;">
+        <span>Окончание:</span>
+        <select id="habitEndType">
+          <option value="never">Никогда</option>
+          <option value="after">После N повторений</option>
+          <option value="date">Дата окончания</option>
+        </select>
+        <input id="habitEndCount" type="number" min="1" value="10" style="max-width:80px;display:none;">
+        <input id="habitEndDate" type="date" style="display:none;">
+      </div>
+
+      <div class="habit-repeat-row" style="margin-top:6px;">
+        <button onclick="habitGenerateYear()">Сгенерировать на год</button>
+      </div>
+    </div>
+
+    <br>
+    <button onclick="saveHabitSubtask()">Сохранить</button>
+    <button class="secondary" onclick="closeHabitModal()">Закрыть</button>
+  </div>
+</div>
+<footer>
+    Made by v1son 
+</footer>
+<script>
+const holidays={
+  "01-01":"Nowy Rok",
+  "01-06":"Trzech Króli",
+  "05-01":"Święto Pracy",
+  "05-03":"Święto Konstytucji 3 Maja",
+  "08-15":"Wniebowzięcie NMP",
+  "11-01":"Wszystkich Świętych",
+  "11-11":"Święto Niepodległości",
+  "12-25":"Boże Narodzenie",
+  "12-26":"Drugi dzień Bożego Narodzenia"
+};
+
+let state=JSON.parse(localStorage.getItem("plannerPRO_v3"))||{
+  goals:[],
+  selectedDate:new Date().toISOString().slice(0,10),
+  theme:"light",
+  accent:"#2563eb",
+  mood:{},
+  motivation:{},
+  goalMode:"simple"
+};
+
+let currentEditTask={goalId:null,index:null};
+let currentHabitContext={goalId:null,habitId:null};
+let chartInstance=null;
+
+function save(){
+  localStorage.setItem("plannerPRO_v3",JSON.stringify(state));
+}
+
+/* Theme */
+
+function applyTheme(){
+  if(state.theme==="dark")document.body.classList.add("dark");
+  document.documentElement.style.setProperty("--accent",state.accent);
+  document.getElementById("goalModeSelect").value=state.goalMode;
+  document.getElementById("goalModeLabel").textContent=
+    state.goalMode==="simple"?"Простой (подзадачи)":"Habit‑tracker";
+}
+
+function toggleTheme(){
+  state.theme=state.theme==="light"?"dark":"light";
+  document.body.classList.toggle("dark");
+  save();
+}
+
+function changeAccent(c){
+  state.accent=c;
+  document.documentElement.style.setProperty("--accent",c);
+  save();
+}
+
+/* Export / import */
+
+function exportData(){
+  const blob=new Blob([JSON.stringify(state,null,2)],{type:"application/json"});
+  const a=document.createElement("a");
+  a.href=URL.createObjectURL(blob);
+  a.download="plannerPRO.json";
+  a.click();
+}
+
+function importData(e){
+  const file=e.target.files[0];
+  if(!file)return;
+  const reader=new FileReader();
+  reader.onload=ev=>{
+    try{
+      const data=JSON.parse(ev.target.result);
+      state=data;
+      save();
+      applyTheme();
+      renderAll();
+    }catch(err){
+      alert("Ошибка при импорте");
+    }
+  };
+  reader.readAsText(file);
+}
+
+/* Goal mode */
+
+function changeGoalMode(mode){
+  state.goalMode=mode;
+  document.getElementById("goalModeLabel").textContent=
+    mode==="simple"?"Простой (подзадачи)":"Habit‑tracker";
+  save();
+  renderGoals();
+}
+
+/* Calendar */
+
+function renderCalendar(){
+  const calendar=document.getElementById("calendar");
+  calendar.innerHTML="";
+  const base=new Date(state.selectedDate);
+  const year=base.getFullYear();
+  const month=base.getMonth();
+
+  document.getElementById("monthTitle").innerText=
+    base.toLocaleString("ru-RU",{month:"long",year:"numeric"});
+
+  const last=new Date(year,month+1,0);
+
+  for(let i=1;i<=last.getDate();i++){
+    const d=new Date(year,month,i);
+    const dateStr=d.toISOString().slice(0,10);
+
+    const div=document.createElement("div");
+    div.className="day";
+    if(dateStr===state.selectedDate)div.classList.add("selected");
+
+    div.onclick=(e)=>{
+      if(e.target.classList.contains("day-add"))return;
+      state.selectedDate=dateStr;
+      renderAll();
+      save();
+    };
+
+    const top=document.createElement("div");
+    top.className="day-top";
+
+    const num=document.createElement("strong");
+    num.textContent=i;
+
+    const addBtn=document.createElement("button");
+    addBtn.className="day-add";
+    addBtn.textContent="+";
+    addBtn.title="Добавить элемент";
+    addBtn.onclick=(e)=>{
+      e.stopPropagation();
+      openDayQuickAddMenu(dateStr);
+    };
+
+    top.appendChild(num);
+    top.appendChild(addBtn);
+    div.appendChild(top);
+
+    const key=(month+1).toString().padStart(2,"0")
+      +"-"+i.toString().padStart(2,"0");
+
+    if(holidays[key]){
+      const h=document.createElement("div");
+      h.className="holiday";
+      h.innerText=holidays[key];
+      div.appendChild(h);
+    }
+
+    const tasksForDay=getAllItemsForDate(dateStr);
+    if(tasksForDay.length){
+      const dots=document.createElement("div");
+      dots.style.marginTop="4px";
+      tasksForDay.slice(0,3).forEach(()=>{
+        const dot=document.createElement("span");
+        dot.className="task-dot";
+        dots.appendChild(dot);
+      });
+      div.appendChild(dots);
+    }
+
+    calendar.appendChild(div);
+  }
+}
+
+function prevMonth(){
+  const d=new Date(state.selectedDate);
+  d.setMonth(d.getMonth()-1);
+  state.selectedDate=d.toISOString().slice(0,10);
+  renderAll();
+  save();
+}
+
+function nextMonth(){
+  const d=new Date(state.selectedDate);
+  d.setMonth(d.getMonth()+1);
+  state.selectedDate=d.toISOString().slice(0,10);
+  renderAll();
+  save();
+}
+
+/* Goals & tasks */
+
+function addGoal(){
+  const title=document.getElementById("goalTitle").value.trim();
+  const desc=document.getElementById("goalDesc").value.trim();
+  if(!title)return;
+  state.goals.push({
+    id:Date.now()+Math.random(),
+    title,
+    desc,
+    tasks:[],
+    simpleSubtasks:[],
+    habitSubtasks:[]
+  });
+  document.getElementById("goalTitle").value="";
+  document.getElementById("goalDesc").value="";
+  save();
+  renderAll();
+}
+
+function addTaskToSelected(){
+  const title=document.getElementById("taskTitleInput").value.trim();
+  if(!title)return;
+  const goalId=parseFloat(document.getElementById("goalSelect").value);
+  const goal=state.goals.find(g=>g.id===goalId);
+  if(!goal)return;
+  goal.tasks.push({
+    title,
+    date:state.selectedDate,
+    done:false
+  });
+  document.getElementById("taskTitleInput").value="";
+  save();
+  renderAll();
+}
+
+/* Quick add from calendar */
+
+function openDayQuickAddMenu(dateStr){
+  if(!state.goals.length){
+    alert("Сначала добавь хотя бы одну цель.");
+    return;
+  }
+  const type=prompt(
+    "Добавить в "+dateStr+":\n1 - Задачу\n2 - Подзадачу (простой)\n3 - Подзадачу (habit)"
+  );
+  if(type==="1"){
+    const title=prompt("Название задачи:");
+    if(!title)return;
+    const goalId=chooseGoalId();
+    if(!goalId)return;
+    const goal=state.goals.find(g=>g.id===goalId);
+    goal.tasks.push({title,date:dateStr,done:false});
+  }else if(type==="2"){
+    const title=prompt("Название подзадачи (простой):");
+    if(!title)return;
+    const goalId=chooseGoalId();
+    if(!goalId)return;
+    const goal=state.goals.find(g=>g.id===goalId);
+    goal.simpleSubtasks.push({
+      id:Date.now()+Math.random(),
+      title,
+      done:false,
+      priority:"medium",
+      comment:""
+    });
+  }else if(type==="3"){
+    const title=prompt("Название подзадачи (habit):");
+    if(!title)return;
+    const goalId=chooseGoalId();
+    if(!goalId)return;
+    const goal=state.goals.find(g=>g.id===goalId);
+    goal.habitSubtasks.push({
+      id:Date.now()+Math.random(),
+      title,
+      dates:[{date:dateStr,done:false}],
+      repeat:{type:"none",daysOfWeek:[],daysOfMonth:[],everyNDays:2,endType:"never",endCount:10,endDate:""}
+    });
+  }else{
+    return;
+  }
+  save();
+  renderAll();
+}
+
+function chooseGoalId(){
+  if(state.goals.length===1)return state.goals[0].id;
+  let msg="Выбери цель:\n";
+  state.goals.forEach((g,i)=>{msg+=(i+1)+") "+g.title+"\n";});
+  const ans=prompt(msg);
+  const idx=parseInt(ans)-1;
+  if(isNaN(idx)||idx<0||idx>=state.goals.length)return null;
+  return state.goals[idx].id;
+}
+
+/* Simple subtasks */
+
+function addSimpleSubtask(goalId){
+  const title=prompt("Название подзадачи:");
+  if(!title)return;
+  const goal=state.goals.find(g=>g.id===goalId);
+  if(!goal)return;
+  goal.simpleSubtasks.push({
+    id:Date.now()+Math.random(),
+    title,
+    done:false,
+    priority:"medium",
+    comment:""
+  });
+  save();
+  renderAll();
+}
+
+/* Habit subtasks */
+
+function openHabitModal(goalId,habitId=null){
+  currentHabitContext.goalId=goalId;
+  currentHabitContext.habitId=habitId;
+
+  const goal=state.goals.find(g=>g.id===goalId);
+  let habit=null;
+  if(habitId){
+    habit=goal.habitSubtasks.find(h=>h.id===habitId);
+  }
+
+  document.getElementById("habitTitleInput").value=habit?habit.title:"";
+
+  const tbody=document.getElementById("habitDatesBody");
+  tbody.innerHTML="";
+  if(habit && habit.dates){
+    habit.dates.forEach(d=>{
+      const tr=document.createElement("tr");
+      tr.innerHTML=`
+        <td>${d.date}</td>
+        <td><input type="checkbox" ${d.done?"checked":""} data-date="${d.date}"></td>
+        <td><button type="button" onclick="habitRemoveDate('${d.date}')">×</button></td>
+      `;
+      tbody.appendChild(tr);
+    });
+  }
+
+  const repeat=habit&&habit.repeat?habit.repeat:{type:"none",daysOfWeek:[],daysOfMonth:[],everyNDays:2,endType:"never",endCount:10,endDate:""};
+  document.getElementById("habitRepeatType").value=repeat.type;
+  document.getElementById("habitMonthDays").value=(repeat.daysOfMonth||[]).join(",");
+  document.getElementById("habitEveryNDays").value=repeat.everyNDays||2;
+  document.getElementById("habitEndType").value=repeat.endType||"never";
+  document.getElementById("habitEndCount").value=repeat.endCount||10;
+  document.getElementById("habitEndDate").value=repeat.endDate||"";
+
+  document.querySelectorAll("#habitWeeklyRow .weekday-toggle").forEach(btn=>{
+    const wd=parseInt(btn.dataset.wd);
+    if(repeat.daysOfWeek&&repeat.daysOfWeek.includes(wd))btn.classList.add("active");
+    else btn.classList.remove("active");
+  });
+
+  updateHabitRepeatUI();
+  document.getElementById("habitModal").classList.remove("hidden");
+}
+
+function closeHabitModal(){
+  document.getElementById("habitModal").classList.add("hidden");
+}
+
+function habitAddDate(){
+  const input=document.getElementById("habitNewDate");
+  const date=input.value;
+  if(!date)return;
+  const tbody=document.getElementById("habitDatesBody");
+  if([...tbody.querySelectorAll("tr")].some(tr=>tr.firstChild.textContent===date)){
+    input.value="";
+    return;
+  }
+  const tr=document.createElement("tr");
+  tr.innerHTML=`
+    <td>${date}</td>
+    <td><input type="checkbox" data-date="${date}"></td>
+    <td><button type="button" onclick="habitRemoveDate('${date}')">×</button></td>
+  `;
+  tbody.appendChild(tr);
+  input.value="";
+}
+
+function habitRemoveDate(date){
+  const tbody=document.getElementById("habitDatesBody");
+  [...tbody.querySelectorAll("tr")].forEach(tr=>{
+    if(tr.firstChild.textContent===date)tr.remove();
+  });
+}
+
+function updateHabitRepeatUI(){
+  const type=document.getElementById("habitRepeatType").value;
+  document.getElementById("habitWeeklyRow").style.display=type==="weekly"?"flex":"none";
+  document.getElementById("habitMonthlyRow").style.display=type==="monthly"?"flex":"none";
+  document.getElementById("habitAdvancedRow").style.display=type==="advanced"?"flex":"none";
+
+  const endType=document.getElementById("habitEndType").value;
+  document.getElementById("habitEndCount").style.display=endType==="after"?"block":"none";
+  document.getElementById("habitEndDate").style.display=endType==="date"?"block":"none";
+}
+
+document.getElementById("habitRepeatType").onchange=updateHabitRepeatUI;
+document.getElementById("habitEndType").onchange=updateHabitRepeatUI;
+
+document.querySelectorAll("#habitWeeklyRow .weekday-toggle").forEach(btn=>{
+  btn.onclick=()=>{
+    btn.classList.toggle("active");
+  };
+});
+
+function habitGenerateYear(){
+  const tbody=document.getElementById("habitDatesBody");
+  tbody.innerHTML="";
+
+  const type=document.getElementById("habitRepeatType").value;
+  const today=new Date(state.selectedDate);
+  const start=new Date(today);
+  const end=new Date(today);
+  end.setFullYear(end.getFullYear()+1);
+
+  let dates=[];
+
+  if(type==="none"){
+    return;
+  }else if(type==="daily"){
+    for(let d=new Date(start);d<=end;d.setDate(d.getDate()+1)){
+      dates.push(d.toISOString().slice(0,10));
+    }
+  }else if(type==="weekly"){
+    const daysOfWeek=[];
+    document.querySelectorAll("#habitWeeklyRow .weekday-toggle.active").forEach(btn=>{
+      daysOfWeek.push(parseInt(btn.dataset.wd));
+    });
+    if(!daysOfWeek.length)return;
+    for(let d=new Date(start);d<=end;d.setDate(d.getDate()+1)){
+      if(daysOfWeek.includes(d.getDay()))dates.push(d.toISOString().slice(0,10));
+    }
+  }else if(type==="monthly"){
+    const raw=document.getElementById("habitMonthDays").value.trim();
+    if(!raw)return;
+    const days=raw.split(",").map(x=>parseInt(x.trim())).filter(x=>x>=1&&x<=31);
+    if(!days.length)return;
+    for(let d=new Date(start);d<=end;d.setMonth(d.getMonth()+1)){
+      const year=d.getFullYear();
+      const month=d.getMonth();
+      days.forEach(day=>{
+        const candidate=new Date(year,month,day);
+        if(candidate>=start && candidate<=end && candidate.getMonth()===month){
+          dates.push(candidate.toISOString().slice(0,10));
+        }
+      });
+    }
+  }else if(type==="advanced"){
+    const step=parseInt(document.getElementById("habitEveryNDays").value)||2;
+    const endType=document.getElementById("habitEndType").value;
+    let countLimit=null;
+    let dateLimit=end;
+    if(endType==="after"){
+      countLimit=parseInt(document.getElementById("habitEndCount").value)||10;
+    }else if(endType==="date"){
+      const d=document.getElementById("habitEndDate").value;
+      if(d)dateLimit=new Date(d);
+    }
+    let count=0;
+    for(let d=new Date(start);d<=dateLimit;d.setDate(d.getDate()+step)){
+      dates.push(d.toISOString().slice(0,10));
+      count++;
+      if(countLimit && count>=countLimit)break;
+    }
+  }
+
+  dates=[...new Set(dates)].sort();
+  dates.forEach(date=>{
+    const tr=document.createElement("tr");
+    tr.innerHTML=`
+      <td>${date}</td>
+      <td><input type="checkbox" data-date="${date}"></td>
+      <td><button type="button" onclick="habitRemoveDate('${date}')">×</button></td>
+    `;
+    tbody.appendChild(tr);
+  });
+}
+
+function saveHabitSubtask(){
+  const goal=state.goals.find(g=>g.id===currentHabitContext.goalId);
+  if(!goal)return;
+
+  const title=document.getElementById("habitTitleInput").value.trim();
+  if(!title)return;
+
+  const tbody=document.getElementById("habitDatesBody");
+  const dates=[];
+  [...tbody.querySelectorAll("tr")].forEach(tr=>{
+    const date=tr.children[0].textContent;
+    const done=tr.children[1].querySelector("input").checked;
+    dates.push({date,done});
+  });
+
+  const type=document.getElementById("habitRepeatType").value;
+  const daysOfWeek=[];
+  document.querySelectorAll("#habitWeeklyRow .weekday-toggle.active").forEach(btn=>{
+    daysOfWeek.push(parseInt(btn.dataset.wd));
+  });
+  const daysOfMonth=(document.getElementById("habitMonthDays").value.trim()||"")
+    .split(",").map(x=>parseInt(x.trim())).filter(x=>!isNaN(x));
+  const everyNDays=parseInt(document.getElementById("habitEveryNDays").value)||2;
+  const endType=document.getElementById("habitEndType").value;
+  const endCount=parseInt(document.getElementById("habitEndCount").value)||10;
+  const endDate=document.getElementById("habitEndDate").value||"";
+
+  const repeat={type,daysOfWeek,daysOfMonth,everyNDays,endType,endCount,endDate};
+
+  if(currentHabitContext.habitId){
+    const habit=goal.habitSubtasks.find(h=>h.id===currentHabitContext.habitId);
+    habit.title=title;
+    habit.dates=dates;
+    habit.repeat=repeat;
+  }else{
+    goal.habitSubtasks.push({
+      id:Date.now()+Math.random(),
+      title,
+      dates,
+      repeat
+    });
+  }
+
+  save();
+  renderAll();
+  closeHabitModal();
+}
+
+/* Render goals */
+
+function renderGoals(){
+  const container=document.getElementById("goals");
+  container.innerHTML="";
+
+  const select=document.getElementById("goalSelect");
+  select.innerHTML="";
+  state.goals.forEach(g=>{
+    const opt=document.createElement("option");
+    opt.value=g.id;
+    opt.textContent=g.title;
+    select.appendChild(opt);
+  });
+
+  state.goals.forEach(goal=>{
+    const div=document.createElement("div");
+    div.className="goal";
+
+    const header=document.createElement("div");
+    header.className="goal-header";
+
+    const left=document.createElement("div");
+    left.innerHTML=`<div class="goal-title">${goal.title}</div>
+                    <div class="goal-desc">${goal.desc||""}</div>`;
+
+    const right=document.createElement("div");
+    right.style.minWidth="140px";
+
+    let done=0,total=0;
+
+    if(state.goalMode==="simple"){
+      total=goal.simpleSubtasks.length;
+      done=goal.simpleSubtasks.filter(s=>s.done).length;
+    }else{
+      total=goal.habitSubtasks.reduce((acc,h)=>acc+(h.dates?h.dates.length:0),0);
+      done=goal.habitSubtasks.reduce((acc,h)=>acc+(h.dates?h.dates.filter(d=>d.done).length:0),0);
+    }
+
+    const progress=total?Math.round(done/total*100):0;
+
+    right.innerHTML=`
+      <div class="goal-progress-text">${done}/${total} (${progress}%)</div>
+      <div class="progress-container">
+        <div class="progress-fill" style="width:${progress}%"></div>
+      </div>
+    `;
+
+    header.appendChild(left);
+    header.appendChild(right);
+    div.appendChild(header);
+
+    if(state.goalMode==="simple"){
+      const btn=document.createElement("button");
+      btn.textContent="Добавить подзадачу";
+      btn.style.marginTop="8px";
+      btn.onclick=()=>addSimpleSubtask(goal.id);
+      div.appendChild(btn);
+
+      goal.simpleSubtasks.forEach(s=>{
+        const sd=document.createElement("div");
+        sd.className="simple-subtask";
+
+        const head=document.createElement("div");
+        head.className="simple-subtask-header";
+
+        const cb=document.createElement("input");
+        cb.type="checkbox";
+        cb.checked=s.done;
+        cb.onchange=()=>{
+          s.done=cb.checked;
+          save();
+          renderAll();
+        };
+
+        const title=document.createElement("span");
+        title.textContent=s.title;
+
+        head.appendChild(cb);
+        head.appendChild(title);
+
+        const meta=document.createElement("div");
+        meta.className="simple-subtask-meta";
+
+        const prioLabel=document.createElement("span");
+        prioLabel.textContent="Приоритет:";
+
+        const prio=document.createElement("select");
+        prio.innerHTML=`
+          <option value="low">Низкий</option>
+          <option value="medium">Средний</option>
+          <option value="high">Высокий</option>
+        `;
+        prio.value=s.priority||"medium";
+        prio.onchange=()=>{
+          s.priority=prio.value;
+          save();
+        };
+
+        meta.appendChild(prioLabel);
+        meta.appendChild(prio);
+
+        sd.appendChild(head);
+        sd.appendChild(meta);
+
+        const ta=document.createElement("textarea");
+        ta.placeholder="Комментарий";
+        ta.value=s.comment||"";
+        ta.onchange=()=>{
+          s.comment=ta.value;
+          save();
+        };
+        sd.appendChild(ta);
+
+        div.appendChild(sd);
+      });
+
+    }else{
+      const btn=document.createElement("button");
+      btn.textContent="Добавить habit‑подзадачу";
+      btn.style.marginTop="8px";
+      btn.onclick=()=>openHabitModal(goal.id,null);
+      div.appendChild(btn);
+
+      goal.habitSubtasks.forEach(h=>{
+        const hd=document.createElement("div");
+        hd.className="habit-subtask";
+
+        const head=document.createElement("div");
+        head.className="habit-subtask-header";
+
+        const title=document.createElement("span");
+        title.textContent=h.title;
+
+        const edit=document.createElement("button");
+        edit.textContent="Редактировать";
+        edit.onclick=()=>openHabitModal(goal.id,h.id);
+
+        head.appendChild(title);
+        head.appendChild(edit);
+        hd.appendChild(head);
+
+        const info=document.createElement("div");
+        info.className="small";
+        const totalDates=h.dates?h.dates.length:0;
+        const doneDates=h.dates?h.dates.filter(d=>d.done).length:0;
+        info.textContent=`Выполнено ${doneDates} из ${totalDates}`;
+        hd.appendChild(info);
+
+        div.appendChild(hd);
+      });
+    }
+
+    container.appendChild(div);
+  });
+}
+
+/* Items for date */
+
+function getAllItemsForDate(dateStr){
+  const items=[];
+  state.goals.forEach(goal=>{
+    goal.tasks.forEach(t=>{
+      if(t.date===dateStr)items.push({type:"task",goal,task:t});
+    });
+    goal.habitSubtasks.forEach(h=>{
+      (h.dates||[]).forEach(d=>{
+        if(d.date===dateStr)items.push({type:"habit",goal,habit:h,date:d});
+      });
+    });
+  });
+  return items;
+}
+
+/* Selected day */
+
+function renderSelectedPanel(){
+  const dateStr=state.selectedDate;
+  document.getElementById("selectedDateText").innerText=
+    new Date(dateStr).toLocaleDateString("ru-RU",{day:"numeric",month:"long",year:"numeric"});
+
+  const container=document.getElementById("selectedDayTasks");
+  container.innerHTML="";
+
+  const items=getAllItemsForDate(dateStr);
+
+  let doneCount=0,total=0;
+  items.forEach(it=>{
+    total++;
+    if(it.type==="task" && it.task.done)doneCount++;
+    if(it.type==="habit" && it.date.done)doneCount++;
+  });
+  const progress=total?Math.round(doneCount/total*100):0;
+
+  document.getElementById("dayProgressFill").style.width=progress+"%";
+  document.getElementById("dayProgressText").innerText=
+    total?`Выполнено ${doneCount} из ${total} элементов (${progress}%)`:"На этот день нет задач или подзадач";
+
+  // AI analiza
+  document.getElementById("aiAnalysis").innerText=generateAIAnalysis(dateStr);
+
+  items.forEach(it=>{
+    const row=document.createElement("div");
+    row.className="task-item";
+
+    const left=document.createElement("div");
+    left.className="task-left";
+
+    const cb=document.createElement("input");
+    cb.type="checkbox";
+
+    let title="",goalTitle=it.goal.title;
+
+    if(it.type==="task"){
+      cb.checked=it.task.done;
+      cb.onchange=()=>{
+        it.task.done=cb.checked;
+        save();
+        renderAll();
+      };
+      title=it.task.title;
+    }else{
+      cb.checked=it.date.done;
+      cb.onchange=()=>{
+        it.date.done=cb.checked;
+        save();
+        renderAll();
+      };
+      title=it.habit.title+" ("+it.date.date+")";
+    }
+
+    const span=document.createElement("span");
+    span.textContent=title;
+
+    const goalLabel=document.createElement("span");
+    goalLabel.className="task-goal";
+    goalLabel.textContent=goalTitle;
+
+    left.appendChild(cb);
+    left.appendChild(span);
+    left.appendChild(goalLabel);
+
+    const editBtn=document.createElement("button");
+    editBtn.textContent="⋯";
+    editBtn.style.padding="4px 8px";
+    if(it.type==="task"){
+      editBtn.onclick=()=>{
+        openModal(it.goal.id,it.goal.tasks.indexOf(it.task));
+      };
+    }else{
+      editBtn.disabled=true;
+    }
+
+    row.appendChild(left);
+    row.appendChild(editBtn);
+    container.appendChild(row);
+  });
+
+  const moodSelect=document.getElementById("moodSelect");
+  const motivationSelect=document.getElementById("motivationSelect");
+  moodSelect.value=state.mood[dateStr]||"Нейтральное";
+  motivationSelect.value=state.motivation[dateStr]||"Обычная";
+
+  moodSelect.onchange=()=>{
+    state.mood[dateStr]=moodSelect.value;
+    save();
+    renderSelectedPanel();
+    renderHeatmap();
+    renderCharts();
+  };
+  motivationSelect.onchange=()=>{
+    state.motivation[dateStr]=motivationSelect.value;
+    save();
+    renderSelectedPanel();
+    renderHeatmap();
+    renderCharts();
+  };
+}
+
+/* AI analiza */
+
+function generateAIAnalysis(dateStr){
+  const mood=state.mood[dateStr]||"Нейтральное";
+  const motivation=state.motivation[dateStr]||"Обычная";
+
+  const itemsToday=getAllItemsForDate(dateStr);
+  const totalToday=itemsToday.length;
+  const doneToday=itemsToday.filter(it=>(it.type==="task"&&it.task.done)||(it.type==="habit"&&it.date.done)).length;
+  const progressToday=totalToday?doneToday/totalToday:0;
+
+  let prevProgresses=[];
+  for(let i=1;i<=3;i++){
+    const d=new Date(dateStr);
+    d.setDate(d.getDate()-i);
+    const ds=d.toISOString().slice(0,10);
+    const items=getAllItemsForDate(ds);
+    const total=items.length;
+    const done=items.filter(it=>(it.type==="task"&&it.task.done)||(it.type==="habit"&&it.date.done)).length;
+    prevProgresses.push(total?done/total:0);
+  }
+  const validPrev=prevProgresses.filter(x=>x>0);
+  const avgPrev=validPrev.length?validPrev.reduce((a,b)=>a+b,0)/validPrev.length:0;
+
+  const parts=[];
+
+  // opis dnia
+  if(totalToday===0){
+    parts.push("Сегодня у тебя не было отмеченных задач или подзадач. Это тоже важная часть баланса — не каждый день должен быть продуктивным.");
+  }else if(progressToday>=0.8){
+    parts.push(`Сегодня ты отлично справился: выполнено ${doneToday} из ${totalToday} элементов. Это очень высокий уровень завершения задач.`);
+  }else if(progressToday>=0.4){
+    parts.push(`Сегодня ты выполнил часть задач: ${doneToday} из ${totalToday}. Это хороший рабочий ритм, который можно развивать.`);
+  }else{
+    parts.push(`Сегодня было выполнено ${doneToday} из ${totalToday} элементов. День мог быть более сложным или загруженным другими делами.`);
+  }
+
+  // nastrój + motywacja
+  if(mood==="Отличное"){
+    parts.push("Настроение было отличным — это сильная опора, на которую можно опираться при работе с целями.");
+  }else if(mood==="Хорошее"){
+    parts.push("Настроение было хорошим, что помогает сохранять устойчивость и не выгорать.");
+  }else if(mood==="Плохое"){
+    parts.push("Настроение было не самым лучшим, и это могло повлиять на выполнение задач. Это нормально — такие дни бывают.");
+  }
+
+  if(motivation==="Высокая"){
+    parts.push("Мотивация сегодня была высокой — это хороший сигнал, что ты внутренне настроен на движение вперёд.");
+  }else if(motivation==="Низкая"){
+    parts.push("Мотивация была низкой, возможно, стоило снизить планку и сфокусироваться на одной‑двух ключевых задачах.");
+  }
+
+  // porównanie z poprzednimi dniami
+  if(validPrev.length){
+    if(progressToday>avgPrev+0.15){
+      parts.push("По сравнению с предыдущими днями ты сделал заметно больше — это явный рост и усиление дисциплины.");
+    }else if(progressToday<avgPrev-0.15){
+      parts.push("Относительно последних дней прогресс сегодня был ниже. Возможно, это сигнал, что стоит пересмотреть нагрузку или приоритеты.");
+    }else{
+      parts.push("По динамике последних дней твой прогресс остаётся достаточно стабильным — это хороший знак устойчивости.");
+    }
+  }
+
+  // sugestia
+  if(progressToday>=0.7){
+    parts.push("Завтра попробуй сохранить этот темп: выбери одну важную цель и продолжи движение в том же стиле.");
+  }else if(progressToday>=0.3){
+    parts.push("Завтра можно слегка усилить фокус: начни день с самой важной задачи, чтобы задать тон остальному дню.");
+  }else{
+    parts.push("Завтра начни с маленького, чёткого шага — одна простая задача поможет вернуть ощущение контроля и движения вперёд.");
+  }
+
+  return parts.slice(0,5).join(" ");
+}
+
+/* Modal task */
+
+function openModal(goalId,index){
+  currentEditTask.goalId=goalId;
+  currentEditTask.index=index;
+  const goal=state.goals.find(g=>g.id===goalId);
+  const task=goal.tasks[index];
+  document.getElementById("editTitle").value=task.title;
+  document.getElementById("editDate").value=task.date;
+  document.getElementById("editDone").checked=task.done;
+  document.getElementById("taskModal").classList.remove("hidden");
+}
+
+function closeModal(){
+  document.getElementById("taskModal").classList.add("hidden");
+}
+
+function saveTask(){
+  const goal=state.goals.find(g=>g.id===currentEditTask.goalId);
+  if(!goal)return;
+  const task=goal.tasks[currentEditTask.index];
+  task.title=document.getElementById("editTitle").value;
+  task.date=document.getElementById("editDate").value;
+  task.done=document.getElementById("editDone").checked;
+  save();
+  renderAll();
+  closeModal();
+}
+
+function deleteTask(){
+  const goal=state.goals.find(g=>g.id===currentEditTask.goalId);
+  if(!goal)return;
+  goal.tasks.splice(currentEditTask.index,1);
+  save();
+  renderAll();
+  closeModal();
+}
+
+/* Weekly preview */
+
+function renderWeeklyPreview(){
+  const container=document.getElementById("weeklyPreview");
+  container.innerHTML="";
+
+  const base=new Date(state.selectedDate);
+  const weekStart=new Date(base);
+  const day=base.getDay()===0?7:base.getDay();
+  weekStart.setDate(base.getDate()-day+1);
+
+  const weekBox=document.createElement("div");
+  weekBox.className="week-box";
+
+  for(let i=0;i<7;i++){
+    const d=new Date(weekStart);
+    d.setDate(weekStart.getDate()+i);
+    const ds=d.toISOString().slice(0,10);
+
+    const div=document.createElement("div");
+    div.className="week-day";
+    div.innerHTML=d.getDate();
+
+    const items=getAllItemsForDate(ds);
+    if(items.some(it=>(it.type==="task"&&it.task.done)||(it.type==="habit"&&it.date.done))){
+      div.classList.add("active");
+    }
+
+    weekBox.appendChild(div);
+  }
+
+  container.appendChild(weekBox);
+}
+
+/* Heatmap */
+
+function renderHeatmap(){
+  const container=document.getElementById("heatmap");
+  container.innerHTML="";
+
+  const today=new Date(state.selectedDate);
+  for(let i=29;i>=0;i--){
+    const d=new Date(today);
+    d.setDate(today.getDate()-i);
+    const ds=d.toISOString().slice(0,10);
+
+    const items=getAllItemsForDate(ds);
+    const done=items.filter(it=>(it.type==="task"&&it.task.done)||(it.type==="habit"&&it.date.done)).length;
+
+    const cell=document.createElement("div");
+    cell.className="heat-cell";
+
+    if(done>0){
+      const intensity=Math.min(done,4);
+      const alpha=0.2+intensity*0.15;
+      cell.style.background=`rgba(37,99,235,${alpha})`;
+    }
+
+    container.appendChild(cell);
+  }
+}
+
+/* Charts */
+
+function renderCharts(){
+  const ctx=document.getElementById("goalChart").getContext("2d");
+  const labels=state.goals.map(g=>g.title);
+
+  const doneCounts=state.goals.map(g=>{
+    const tasksDone=g.tasks.filter(t=>t.done).length;
+    const habitDone=g.habitSubtasks.reduce((acc,h)=>acc+(h.dates?h.dates.filter(d=>d.done).length:0),0);
+    const simpleDone=g.simpleSubtasks.filter(s=>s.done).length;
+    return tasksDone+habitDone+simpleDone;
+  });
+
+  const totalCounts=state.goals.map(g=>{
+    const tasks=g.tasks.length;
+    const habitTotal=g.habitSubtasks.reduce((acc,h)=>acc+(h.dates?h.dates.length:0),0);
+    const simpleTotal=g.simpleSubtasks.length;
+    return tasks+habitTotal+simpleTotal;
+  });
+
+  if(chartInstance)chartInstance.destroy();
+
+  chartInstance=new Chart(ctx,{
+    type:"bar",
+    data:{
+      labels,
+      datasets:[
+        {
+          label:"Выполнено",
+          data:doneCounts,
+          backgroundColor:"rgba(37,99,235,0.7)"
+        },
+        {
+          label:"Всего",
+          data:totalCounts,
+          backgroundColor:"rgba(148,163,184,0.6)"
+        }
+      ]
+    },
+    options:{
+      responsive:true,
+      scales:{
+        y:{beginAtZero:true}
+      }
+    }
+  });
+}
+
+/* Render all */
+
+function renderAll(){
+  renderCalendar();
+  renderGoals();
+  renderSelectedPanel();
+  renderWeeklyPreview();
+  renderHeatmap();
+  renderCharts();
+}
+
+applyTheme();
+renderAll();
+</script>
+
+</body>
+</html>
